@@ -17,6 +17,7 @@
       <a href="#tecnico" data-aba="tecnico">Time técnico <span>Oracle</span></a>
     </nav>
     <div class="status" id="status" role="status" aria-live="polite"><i></i><span>Conectando ao Oracle…</span></div>
+    <button class="ajuda-btn" id="btn-guia" type="button" aria-haspopup="dialog" aria-controls="guia"><b>?</b> Como usar</button>
   </div>
 </header>
 
@@ -44,6 +45,15 @@
     <label class="sel">Faixa
       <select id="f-faixa"><option value="">todas</option><option>Alto</option><option>Médio</option><option>Baixo</option></select>
     </label>
+    <label class="sel">Fase do curso
+      <select id="f-fase"><option value="">todas</option></select>
+    </label>
+  </div>
+  <div class="legenda-grupos" role="note" aria-label="O que significa cada grupo da fila">
+    <div><b class="g-agir">Agir agora</b><span>Risco alto, mas acessou nos últimos 30 dias: ainda dá para segurar. <b>Comece por aqui.</b></span></div>
+    <div><b class="g-atencao">Atenção</b><span>Risco médio: o ritmo de estudo está caindo.</span></div>
+    <div><b class="g-resgate">Resgate</b><span>Risco alto e <b>mais de 30 dias sem acessar</b>: tentativa de reativação, com menor chance de volta.</span></div>
+    <div><b class="g-monitorar">Monitorar</b><span>Risco baixo: só acompanhar.</span></div>
   </div>
   <div class="tabela-wrap">
     <table class="fila" aria-describedby="fila-legenda">
@@ -51,7 +61,7 @@
       <tbody id="fila-corpo"><tr><td colspan="7" class="vazio">Carregando a fila do Oracle…</td></tr></tbody>
     </table>
   </div>
-  <p class="nota" id="fila-legenda">Risco = probabilidade de o aluno passar 21 dias sem nenhuma ação no LMS (<code>PREDICTION_PROBABILITY</code>). Faixas: alto ≥ 60%, médio 30–60%. Alunos pseudonimizados (dados reais anonimizados da IES parceira, logs até 26/08/2026).</p>
+  <p class="nota" id="fila-legenda">Risco = probabilidade de o aluno passar 21 dias sem nenhuma ação no LMS (<code>PREDICTION_PROBABILITY</code>). Faixas: alto ≥ 60%, médio 30–60%. Em "Por quê", a <b>tendência de uso</b> não é o risco: é um dos sinais que o explicam e compara as ações das últimas 2 semanas com as 2 anteriores (−50% = caiu pela metade). Alunos pseudonimizados (dados reais anonimizados da IES parceira, logs até 26/08/2026).</p>
 </section>
 
 <!-- ======================================================== DIRETORIA -->
@@ -69,6 +79,10 @@
     </form>
   </div>
   <div class="kpis" id="kpis"></div>
+  <div class="painel" id="painel-fases">
+    <h2>Risco por fase do curso <small>em que etapa estão os alunos em risco</small></h2>
+    <div id="dir-fases"></div>
+  </div>
   <div class="duas">
     <div class="painel">
       <h2>Resultado dos contatos registrados</h2>
@@ -78,10 +92,6 @@
       <h2>Meta do piloto de 90 dias</h2>
       <div id="dir-meta"></div>
     </div>
-  </div>
-  <div class="painel">
-    <h2>Risco por fase do curso</h2>
-    <div id="dir-fases"></div>
   </div>
   <p class="nota">Receita anual em risco = alunos de alto risco × ticket × 12. Perda esperada = soma das probabilidades (alto + médio) × ticket × 12. Receita preservada = alunos cujo último contato foi “reativado” × ticket × 12 — <b>estimativa</b>: em produção a reativação é confirmada quando o LMS registra novo acesso em até 7 dias.</p>
 </section>
@@ -118,6 +128,14 @@
   <button class="fechar" id="g-fechar" type="button" aria-label="Fechar">×</button>
   <div id="g-conteudo"></div>
 </aside>
+
+<!-- ======================================================== GUIA DE USO (ajuste pedido no teste com usuários P1) -->
+<dialog class="guia" id="guia" aria-labelledby="guia-titulo">
+  <h2 id="guia-titulo">Como usar esta tela</h2>
+  <ol id="guia-passos"></ol>
+  <p class="nota" id="guia-nota"></p>
+  <form method="dialog"><button class="primario" type="submit" id="guia-ok">Entendi</button></form>
+</dialog>
 
 <footer class="rodape">Retena · Startup One · Enterprise Challenge Oracle · FIAP 2026 · <a href="/docs" target="_blank" rel="noopener">API (OpenAPI)</a> · <a href="/offline/" target="_blank" rel="noopener">Painel offline (análise completa)</a></footer>
 <script src="app.js"></script>

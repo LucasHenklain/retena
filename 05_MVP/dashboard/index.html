@@ -940,8 +940,8 @@ Alunos com eventos no capítulo: 37</title></g>
 <tbody><tr><td><span class="badge badge-alto"><i></i>Alto</span></td><td class="num">≥ 0,60</td><td class="num">273</td><td class="num">17,0%</td><td class="num forte">95,2%</td></tr><tr><td><span class="badge badge-medio"><i></i>Médio</span></td><td class="num">0,30 – 0,60</td><td class="num">39</td><td class="num">2,4%</td><td class="num forte">48,7%</td></tr><tr><td><span class="badge badge-baixo"><i></i>Baixo</span></td><td class="num">&lt; 0,30</td><td class="num">1297</td><td class="num">80,6%</td><td class="num forte">14,3%</td></tr></tbody></table></div>
         </div>
         <div class="cartao">
-          <h3>Importância por permutação — top 12</h3>
-          <div class="sub">Queda média de AUC-ROC ao embaralhar cada feature no teste (15 repetições; traço = desvio-padrão).</div>
+          <h3>Quais sinais mais pesam no modelo — top 12</h3>
+          <div class="sub">Quanto maior a barra, mais o modelo depende daquele sinal. Técnica: importância por permutação, ou seja, a queda média de AUC-ROC quando os valores do sinal são embaralhados no teste (15 repetições; traço = desvio-padrão).</div>
           <svg class="grafico" viewBox="0 0 620 380" role="img" aria-label="Importância das features" xmlns="http://www.w3.org/2000/svg">
 <text x="240" y="28" text-anchor="end" class="svg-rotulo">Dias ativos acumulados</text>
 <rect x="250" y="16" width="249.2" height="18" rx="3" fill="#13315C"><title>Dias ativos acumulados (dias_ativos_acumulados)

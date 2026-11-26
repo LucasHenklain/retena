@@ -1,7 +1,8 @@
 # Vídeo da entrega final — Retena
 
 - **Arquivo:** `Retena_Video_Final.mp4` (1920×1080, 5 min 24 s, narração pt-BR e legendas embutidas).
-- **Link público (YouTube):** [A PREENCHER PELA EQUIPE após o upload] — o vídeo da fase anterior continua em https://youtu.be/HZrcLvIJCC4.
+- **Link público (YouTube):** https://youtu.be/iTU0iwiEyyw
+- **Gravado antes dos testes:** O vídeo foi gravado e publicado em 18/11/2026, **antes dos testes com usuários**: no trecho de validação (~4:57) os testes ainda aparecem como próximo passo e o slide do time não traz os papéis. Os resultados reais estão nas seções 2.3 e 2.4 do documento e no slide 13 do pitch; o arquivo em `05_Video/` é o mesmo publicado no YouTube.
 
 ## O que aparece
 

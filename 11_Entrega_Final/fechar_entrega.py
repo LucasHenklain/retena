@@ -21,6 +21,8 @@ Uso:
   python fechar_entrega.py                 # só mostra o estado e o que seria feito
   python fechar_entrega.py --executar      # faz tudo
   python fechar_entrega.py --executar --sem-video   # não mexe no vídeo (ex.: sem tempo para remontar)
+  "video_congelado": true no fechamento.json equivale a --sem-video sempre, confere o SHA-256 do MP4 contra o
+  publicado e põe no documento/README a nota de que o vídeo foi gravado antes dos testes.
 """
 import argparse, hashlib, json, re, shutil, subprocess, sys, zipfile
 from pathlib import Path
@@ -126,20 +128,30 @@ def estado():
     return fech, papeis, yt, sessoes, r.stdout.strip()
 
 
-def aplicar_papeis_e_link(papeis, yt):
+NOTA_VIDEO = ("O vídeo foi gravado e publicado em 18/11/2026, **antes dos testes com usuários**: no trecho de validação (~4:57) "
+              "os testes ainda aparecem como próximo passo e o slide do time não traz os papéis. Os resultados reais estão nas "
+              "seções 2.3 e 2.4 e no slide 13 do pitch; o arquivo em `05_Video/` é o mesmo publicado no YouTube.")
+
+
+def aplicar_papeis_e_link(papeis, yt, congelado=False, com_testes=False):
     t = ler(DOC_MD)
     for m in list(re.finditer(r"^\| ([^|]+?) \| (RM\d+) \| ([^|]*?) \|$", t, flags=re.M)):
         nome, rm, atual = m.groups()
         novo = papeis.get(rm) or (atual if "confirmar" not in atual else "[papel a confirmar pela equipe]")
         t = t.replace(m.group(0), f"| {nome} | {rm} | {novo} |")
+    nota = (" " + NOTA_VIDEO) if (congelado and com_testes) else ""
     if yt:
         t = trocar_linha(t, r"^O pitch final está em .*$",
                          f"O pitch final está em `04_Pitch/Retena_Pitch_Final.pdf` e o vídeo com demonstração real em `05_Video/` "
-                         f"(também no YouTube: {yt}). O roteiro cobre os dez pontos pedidos:", "documento (Parte 5)")
+                         f"(também no YouTube: {yt}).{nota} O roteiro cobre os dez pontos pedidos:", "documento (Parte 5)")
     gravar(DOC_MD, t)
     if yt:
         r = ler(VID / "README.md")
         r = trocar_linha(r, r"^- \*\*Link público \(YouTube\):\*\*.*$", f"- **Link público (YouTube):** {yt}", "05_Video/README.md")
+        r = re.sub(r"\n- \*\*Gravado antes dos testes:\*\*.*", "", r)
+        if nota:
+            r = r.replace(f"- **Link público (YouTube):** {yt}",
+                          f"- **Link público (YouTube):** {yt}\n- **Gravado antes dos testes:** {NOTA_VIDEO.replace('seções 2.3 e 2.4', 'seções 2.3 e 2.4 do documento')}", 1)
         gravar(VID / "README.md", r)
         l = ler(LEIA)
         l = re.sub(r"(`11_Entrega_Final/05_Video/Retena_Video_Final\.mp4`) · link: [^|]*\|", lambda m: f"{m.group(1)} · YouTube: {yt} |", l)
@@ -154,6 +166,8 @@ def atualizar_pendencias_leia(papeis, yt, testes_json):
     else:
         if testes_json["n"] < 3:
             itens.append(f"- **Testes com usuários:** {testes_json['n']} sessão(ões) real(is), abaixo das 3 pedidas; limitação declarada na seção 2.3 do documento.")
+        if testes_json.get("nucleo_n") is not None:
+            itens.append(f"- **Perfil dos testes:** {testes_json['n']} sessões reais, mas só {testes_json['nucleo_n']} no núcleo do público-alvo (coordenação de EAD); ressalva declarada na seção 2.3 e repetição prevista no piloto.")
         if not testes_json.get("tem_conclusao"):
             itens.append("- Conclusão qualitativa dos testes (`02_Testes_Usuarios/conclusao_equipe.md`) ainda não escrita.")
     if not yt:
@@ -238,6 +252,11 @@ def conferir():
     dur = duracao(VIDEO)
     print(f"  vídeo: {mmss(dur) if dur else '?'} (limite 7:00) -> {'ok' if dur and dur <= LIMITE_VIDEO_S else 'PROBLEMA'}")
     ok &= bool(dur and dur <= LIMITE_VIDEO_S)
+    fech = json.loads(ler(AQUI / "fechamento.json"))
+    if fech.get("video_congelado") and fech.get("video_sha256"):
+        igual = hashlib.sha256(VIDEO.read_bytes()).hexdigest() == fech["video_sha256"]
+        print(f"  vídeo igual ao publicado no YouTube (SHA-256): {'ok' if igual else 'PROBLEMA: o MP4 mudou'}")
+        ok &= igual
     import pymupdf
     for pdf in (DOC_PDF, PITCH_PDF):
         n = len(pymupdf.open(pdf))
@@ -281,8 +300,10 @@ def main():
     ap.add_argument("--executar", action="store_true"); ap.add_argument("--sem-video", action="store_true"); ap.add_argument("--sem-zip", action="store_true")
     a = ap.parse_args()
     fech, papeis, yt, sessoes, resumo_testes = estado()
+    congelado = bool(fech.get("video_congelado"))
+    a.sem_video = a.sem_video or congelado
     passo("Estado")
-    print(f"  YouTube: {yt or 'NÃO INFORMADO'}")
+    print(f"  YouTube: {yt or 'NÃO INFORMADO'}{' · vídeo CONGELADO (não é remontado)' if congelado else ''}")
     print(f"  Papéis: {len(papeis)}/5 informados ({', '.join(f'{k}={v}' for k, v in papeis.items())})")
     print("  Testes:", resumo_testes.splitlines()[0] if resumo_testes else "?")
     if not a.executar:
@@ -302,7 +323,7 @@ def main():
     testes_json = json.loads(ler(tj)) if (sessoes and tj.exists()) else None
 
     passo("2. Papéis do time e link do vídeo")
-    aplicar_papeis_e_link(papeis, yt)
+    aplicar_papeis_e_link(papeis, yt, congelado, bool(testes_json))
 
     passo("3. Pitch")
     if rodar([PY, AQUI / "04_Pitch" / "gerar_pitch_final.py"], timeout=600).returncode:

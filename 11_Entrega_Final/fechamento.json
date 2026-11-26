@@ -1,12 +1,15 @@
 {
  "_como_usar": "Preencha com o que a equipe confirmar e rode: python fechar_entrega.py (sem --executar só mostra o que vai fazer). Campo vazio continua como pendência; nada é inventado.",
- "youtube": "",
+ "youtube": "https://youtu.be/iTU0iwiEyyw",
+ "video_congelado": true,
+ "_video_congelado": "Decisão da equipe em 25/11/2026: manter o vídeo já publicado (MP4 de 18/11, 5:24). O fechamento não remonta o vídeo, confere que o MP4 continua com o hash abaixo (o mesmo enviado ao YouTube) e põe a nota 'gravado antes dos testes' no documento e no README do vídeo.",
+ "video_sha256": "6f60f53fc770a0a48d1568c8c2e737c1b32fb596b0b6c8823cbf6a1658624813",
  "papeis": {
-  "RM551178": "Líder da equipe",
-  "RM97881": "",
-  "RM97592": "",
-  "RM99350": "",
-  "RM99198": ""
+  "RM551178": "Líder da equipe; Data Science (dados e ML) e validação de usabilidade",
+  "RM97881": "Data Engineer & QA",
+  "RM97592": "Mercado, marketing e estratégia de lançamento",
+  "RM99350": "Desenvolvimento do MVP (API, front-end e Oracle) e produto",
+  "RM99198": "Banco Oracle (OML e scoring) e modelo de negócio"
  },
- "quem_envia_fiap": ""
+ "quem_envia_fiap": "Lucas Henklain (RM99350), ZIP completo com o vídeo"
 }

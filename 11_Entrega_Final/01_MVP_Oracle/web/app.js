@@ -62,11 +62,55 @@
     if (aba === 'tecnico') carregarTecnico();
     const q = new URLSearchParams(location.hash.split('?')[1] || '');
     if (q.get('aluno')) abrirAluno(q.get('aluno'));
+    else guiaPrimeiraVez(aba);
   }
   window.addEventListener('hashchange', irPara);
 
+  // ------------------------------------------------------------------ guia de uso (ajuste do teste com usuários: P1 pediu explicação para quem não usa painéis)
+  const GUIA = {
+    fila: { titulo: 'Coordenação: quem chamar esta semana', passos: [
+      'A lista já vem em ordem de prioridade. <b>Comece pelo nº 1</b>, no grupo <b>Agir agora</b>.',
+      'Os grupos estão explicados na faixa acima da tabela. <b>Resgate</b> = risco alto e mais de 30 dias sem acessar.',
+      '<b>Risco 21 dias</b> é a probabilidade de o aluno sumir; em <b>Por quê</b>, a <b>tendência de uso</b> é só um dos motivos (uso das últimas 2 semanas comparado com as 2 anteriores).',
+      '<b>Clique no aluno</b> para ver por que ele está em risco, simular "e se ele voltar" e copiar a mensagem pronta.',
+      'Depois do contato, escolha o resultado e clique em <b>Gravar no Oracle</b>. O aluno sai da fila e vai para <b>Já tratados</b>.',
+      'Use <b>Faixa</b> e <b>Fase do curso</b> para filtrar a lista.'],
+      nota: 'Role só a página: a tabela não tem rolagem própria.' },
+    diretoria: { titulo: 'Diretoria: o que está em jogo', passos: [
+      'Os <b>4 cartões do topo</b> mostram: alunos para chamar, receita anual em risco, contatos feitos e receita preservada.',
+      'Logo abaixo, <b>Risco por fase do curso</b>: em que etapa estão os alunos em risco (vermelho = alto, âmbar = médio).',
+      'Informe o <b>ticket médio</b> da sua instituição (canto superior direito) e clique em <b>Salvar no banco</b>: os valores são recalculados.',
+      '<b>Meta do piloto</b> mostra quantas reativações faltam para bater o combinado.'],
+      nota: 'Todos os números são calculados dentro do Oracle a cada contato registrado.' },
+    tecnico: { titulo: 'Time técnico: provas de que tudo roda no Oracle', passos: [
+      'À esquerda, os <b>modelos treinados no banco</b> e a qualidade de cada um (AUC).',
+      '<b>Rodar o scoring agora</b> dispara o mesmo job semanal do DBMS_SCHEDULER (pode levar de segundos a alguns minutos).',
+      'Em <b>Prova em SQL</b>, cada botão roda uma consulta fixa ao vivo e mostra o resultado.'],
+      nota: '' },
+  };
+  function abaAtual() { const h = (location.hash || '#fila').slice(1).split('?')[0]; return ABAS.includes(h) ? h : 'fila'; }
+  function abrirGuia(aba) {
+    const g = GUIA[aba || abaAtual()], dlg = $('#guia');
+    if (!g || !dlg || typeof dlg.showModal !== 'function') return;
+    $('#guia-titulo').textContent = g.titulo;
+    $('#guia-passos').innerHTML = g.passos.map(p => `<li>${p}</li>`).join('');
+    $('#guia-nota').textContent = g.nota; $('#guia-nota').hidden = !g.nota;
+    if (!dlg.open) dlg.showModal();
+    $('#guia-ok').focus();
+  }
+  function guiaPrimeiraVez(aba) {
+    if (navigator.webdriver) return;  // gravações e capturas automáticas não abrem o guia
+    let visto = true;
+    try { visto = localStorage.getItem('retena.guia.' + aba) === '1'; localStorage.setItem('retena.guia.' + aba, '1'); } catch (e) { visto = true; }
+    if (!visto) abrirGuia(aba);
+  }
+  $('#btn-guia').addEventListener('click', () => abrirGuia());
+  $('#guia').addEventListener('click', ev => { if (ev.target === ev.currentTarget) ev.currentTarget.close(); });  // clique fora fecha
+
   // ------------------------------------------------------------------ fila
   let escopo = 'fila';
+  const GRUPOS = { 'Agir agora': 'risco alto e último acesso há até 30 dias: ainda dá para segurar', 'Atenção': 'risco médio: ritmo caindo', 'Resgate': 'risco alto e mais de 30 dias sem acessar: tentativa de reativação', 'Monitorar': 'risco baixo' };
+  const CLASSE_GRUPO = { 'Agir agora': 'g-agir', 'Atenção': 'g-atencao', 'Resgate': 'g-resgate', 'Monitorar': 'g-monitorar' };
   async function carregarFila() {
     const corpo = $('#fila-corpo');
     const faixa = $('#f-faixa').value;
@@ -74,14 +118,18 @@
       const d = await api(`/api/fila?escopo=${escopo}${faixa ? '&faixa=' + encodeURIComponent(faixa) : ''}&limite=300`);
       $('#c-fila').textContent = d.contagem.na_fila; $('#c-tratados').textContent = d.contagem.tratados; $('#c-todos').textContent = d.contagem.todos;
       if (SAUDE) $('#fila-meta').innerHTML = `Corte dos dados: <b>${data(SAUDE.dt_corte)}</b><br>Último scoring OML: <b>${dataHora(SAUDE.dt_scoring)}</b><br>Contatos gravados no banco: <b>${SAUDE.contatos}</b>`;
-      if (!d.alunos.length) { corpo.innerHTML = `<tr><td colspan="7" class="vazio">${escopo === 'tratados' ? 'Nenhum contato registrado ainda. Abra um aluno da fila e registre o resultado.' : 'Ninguém aqui.'}</td></tr>`; return; }
-      const GRUPOS = { 'Agir agora': 'risco alto e último acesso há até 30 dias: ainda dá para segurar', 'Atenção': 'risco médio: ritmo caindo', 'Resgate': 'risco alto e mais de 30 dias em silêncio: tentativa de reativação', 'Monitorar': 'risco baixo' };
+      // filtro por fase (no navegador, sobre o que veio do Oracle): opções na ordem em que as fases aparecem
+      const selFase = $('#f-fase'), faseSel = selFase.value;
+      const fases = [...new Set(d.alunos.map(a => a.nome_fase).filter(Boolean))].sort();
+      selFase.innerHTML = '<option value="">todas</option>' + fases.map(f => `<option${f === faseSel ? ' selected' : ''}>${esc(f)}</option>`).join('');
+      const alunos = faseSel && fases.includes(faseSel) ? d.alunos.filter(a => a.nome_fase === faseSel) : d.alunos;
+      if (!alunos.length) { corpo.innerHTML = `<tr><td colspan="7" class="vazio">${escopo === 'tratados' ? 'Nenhum contato registrado ainda. Abra um aluno da fila e registre o resultado.' : 'Ninguém aqui.'}</td></tr>`; return; }
       let grupoAnt = null;
-      corpo.innerHTML = d.alunos.map((a, i) => {
+      corpo.innerHTML = alunos.map((a, i) => {
         let sep = '';
         if (a.grupo_fila !== grupoAnt) {
-          const n = d.alunos.filter(x => x.grupo_fila === a.grupo_fila).length;
-          sep = `<tr class="grupo"><td colspan="7"><b>${esc(a.grupo_fila)}</b> · ${n} aluno(s) · ${esc(GRUPOS[a.grupo_fila] || '')}</td></tr>`;
+          const n = alunos.filter(x => x.grupo_fila === a.grupo_fila).length;
+          sep = `<tr class="grupo"><td colspan="7"><b class="${CLASSE_GRUPO[a.grupo_fila] || ''}">${esc(a.grupo_fila)}</b> · ${n} aluno(s) · ${esc(GRUPOS[a.grupo_fila] || '')}</td></tr>`;
           grupoAnt = a.grupo_fila;
         }
         const cap = a.capitulo_max_fase ? `cap. ${a.capitulo_max_fase}` : 'nenhum capítulo aberto';
@@ -100,6 +148,7 @@
       corpo.innerHTML = `<tr><td colspan="7" class="vazio">Não foi possível ler a fila do Oracle: ${esc(e.message)}</td></tr>`;
     }
   }
+  $('#f-fase').addEventListener('change', carregarFila);
   $('#seg-escopo').addEventListener('click', ev => {
     const b = ev.target.closest('button'); if (!b) return;
     escopo = b.dataset.escopo;
@@ -328,6 +377,9 @@
   });
 
   // ------------------------------------------------------------------ início
+  // altura do topo fixo, para o cabeçalho da tabela grudar logo abaixo dele
+  const medirTopo = () => document.documentElement.style.setProperty('--topo-h', $('.topo').offsetHeight + 'px');
+  medirTopo(); window.addEventListener('resize', medirTopo);
   carregarSaude().then(irPara);
   setInterval(carregarSaude, 60000);
 })();

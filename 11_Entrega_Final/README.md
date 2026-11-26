@@ -12,9 +12,9 @@ Equipe: Lucas Dalmas (RM551178, líder) · Lucas Emanuel (RM97881) · Kayque Mor
 |---|---|
 | **Documento consolidado** (Partes 1–5: MVP, testes, modelo de negócio, lançamento, pitch) | `03_Documento/Retena_Documento_Final.pdf` (editável: `.docx` e `.md`) |
 | **Pitch em PDF** | `04_Pitch/Retena_Pitch_Final.pdf` (editável: `.pptx`) |
-| **Vídeo (5 min 24 s) com demonstração real** | `05_Video/Retena_Video_Final.mp4` · link: ver `05_Video/README.md` |
+| **Vídeo (5 min 24 s) com demonstração real** | `05_Video/Retena_Video_Final.mp4` · YouTube: https://youtu.be/iTU0iwiEyyw |
 | **MVP funcional** (Oracle + API + painel) | `01_MVP_Oracle/` — duplo clique em `INICIAR_MVP.cmd` na raiz do repositório |
-| **Kit de testes com usuários** (protocolo, ficha, planilha) | `02_Testes_Usuarios/` |
+| **Testes com usuários** (resultados, fichas anonimizadas, protocolo, planilha) | `02_Testes_Usuarios/` — comece por `resultados_testes.md` |
 | **Projeção financeira** (planilha com fórmulas) | `03_Documento/modelo_financeiro.xlsx` |
 
 ## Rodar o MVP
@@ -35,6 +35,4 @@ Pré-requisitos: Docker Desktop em execução e Python 3.10+. Dê dois cliques e
 
 ## Pendências declaradas (dependem da equipe)
 
-- **Testes com pelo menos 3 usuários reais** do público-alvo: protocolo, ficha e planilha prontos; a seção 2.3 do documento está marcada como pendente e não contém resultados inventados.
-- **Link público do vídeo** (upload no YouTube).
-- Papéis individuais do time no documento (faltam: RM97881, RM97592, RM99350, RM99198; hoje marcados "a confirmar").
+- **Perfil dos testes:** 3 sessões reais, mas só 1 no núcleo do público-alvo (coordenação de EAD); ressalva declarada na seção 2.3 e repetição prevista no piloto.

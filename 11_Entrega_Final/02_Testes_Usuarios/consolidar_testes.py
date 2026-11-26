@@ -27,6 +27,7 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 DOC_PADRAO = AQUI.parent / "03_Documento" / "Retena_Documento_Final.md"
 MARCA_EXEMPLO = "EXEMPLO_NAO_ENTREGAR.txt"
+PERFIL_AMOSTRA = AQUI / "perfil_amostra.md"  # opcional: ressalvas sobre o perfil dos participantes (entra após a tabela)
 
 TAREFAS = {
     "T1": ("Quem chamar primeiro", 60, 0.8),
@@ -358,6 +359,7 @@ def metricas(parts, plan):
         m["tarefas"][t] = {"nome": nome, "alvo": alvo, "meta": meta, "n": n, "sucesso": ok, "sozinho": so,
                            "taxa": ok / n if n else None, "taxa_sozinho": so / n if n else None,
                            "tempo": media([r.get("tempo") for _, r in rs]), "erros": media([r.get("erros") for _, r in rs]),
+                           "tempo_n": sum(1 for _, r in rs if r.get("tempo") is not None),
                            "dificuldades": difs,
                            "atingiu": None if (not n or meta is None) else ok / n >= meta}
     m["sus"] = {p["codigo"]: p["sus"] for p in parts}
@@ -381,7 +383,8 @@ def metricas(parts, plan):
         for p in parts:
             for d in p["dificuldades"]:
                 k += 1
-                pedacos = [s.strip() for s in d.split("·")]
+                sep = "·" if "·" in d else (" - " if d.count(" - ") >= 2 else "·")  # ficha pede "·"; aceita " - "
+                pedacos = [s.strip() for s in d.split(sep)]
                 sev = num(pedacos[-1]) if len(pedacos) >= 3 else None
                 probs.append({"id": f"PB{k:02d}", "tela": pedacos[0] if len(pedacos) >= 2 else "", "tarefa": "",
                               "descricao": pedacos[1] if len(pedacos) >= 2 else d, "sev": sev if sev and 1 <= sev <= 4 else None,
@@ -457,7 +460,7 @@ def secao_documento(parts, m, conclusao, exemplo):
         L += [f'<div class="pendente"><b>Limitação declarada.</b> Foi realizado um total de {plural(n, "sessão", "sessões")} com usuários reais, abaixo das 3 pedidas no enunciado. '
               'Os números abaixo valem só para essas sessões; nada foi completado com dados simulados.</div>', ""]
     mods = sorted({p["modalidade"] for p in parts if p["modalidade"]})
-    L += [f"**Método.** {plural(n, 'sessão moderada', 'sessões moderadas')} de 30–40 minutos com pessoas do público-alvo, no período de {datas(parts)}"
+    L += [f"**Método.** {plural(n, 'sessão moderada', 'sessões moderadas')} com participantes recrutados pela equipe, no período de {datas(parts)}"
           f"{', em formato ' + ' / '.join(mods) if mods else ''}, sobre o MVP local (Oracle AI Database + OML), seguindo `02_Testes_Usuarios/protocolo_teste_mvp.md`: "
           "seis tarefas observáveis (fila, painel do aluno, registro no Oracle, filtros, diretoria), SUS e três perguntas de valor. "
           "Participantes pseudonimizados (P1, P2…); nomes e contatos não constam dos arquivos. Dados brutos: `consolidacao_testes.xlsx` e fichas `P*_ficha.md`; "
@@ -469,14 +472,23 @@ def secao_documento(parts, m, conclusao, exemplo):
         ok = sum(1 for t in feitas if p["tarefas"][t]["res"] in "SD")
         L.append(f"| {p['codigo']} | {celula(p['papel'])} | {celula(p['tipo_ies'])} | {celula(anos(p['tempo_funcao']))} | {celula(p['familiaridade'])} | "
                  f"{ok}/{len(feitas) if feitas else '—'} | {br(p['sus'])} |")
+    perfil = re.sub(r"<!--.*?-->\s*", "", PERFIL_AMOSTRA.read_text(encoding="utf-8-sig"), flags=re.S).strip() if PERFIL_AMOSTRA.exists() else ""
+    if perfil and not exemplo:
+        L += ["", "**Perfil da amostra.** " + perfil]
     L += ["", "| Tarefa | Meta | Sucesso (sozinho + com dica) | Sozinho | Tempo médio (s) / alvo | Erros médios | Principal dificuldade observada |",
           "|---|---|---|---|---|---|---|"]
+    parcial = False
     for t, d in m["tarefas"].items():
         if t == "TX" and not d["n"]:
             continue
+        tempo = br(d["tempo"], 0)
+        if d["tempo"] is not None and d["tempo_n"] < d["n"]:
+            tempo += f" ({d['tempo_n']} de {d['n']})"; parcial = True
         L.append(f"| {t} {d['nome']} | {pct(d['meta']) if d['meta'] else 'opcional'} | "
-                 f"{d['sucesso']}/{d['n']} ({pct(d['taxa'])}) | {pct(d['taxa_sozinho'])} | {br(d['tempo'], 0)} / {d['alvo']} | {br(d['erros'])} | "
+                 f"{d['sucesso']}/{d['n']} ({pct(d['taxa'])}) | {pct(d['taxa_sozinho'])} | {tempo} / {d['alvo']} | {br(d['erros'])} | "
                  f"{celula(d['dificuldades'][0][:140]) if d['dificuldades'] else '—'} |")
+    if parcial:
+        L += ["", "Tempo entre parênteses: só parte das sessões teve a tarefa cronometrada (nas demais a ficha não registra tempo); a média vale apenas para as cronometradas."]
     L += ["", f"**Satisfação e valor.** SUS médio **{br(m['sus_medio'])}** ({m['sus_n']} respostas; referência de mercado: 68). "
           f"\"Isso resolveria seu problema?\": {contagem(m['v1'], m['v1_resp'])}. \"A instituição pagaria?\": {contagem(m['v2'], m['v2_resp'])}."
           + (f" NPS informado por {len(m['nps_valores'])} pessoa(s): {', '.join(br(v, 0) for v in m['nps_valores'])} (amostra pequena demais para um NPS agregado)." if m["nps_valores"] else ""), ""]
@@ -565,13 +577,14 @@ def aplicar_no_documento(doc, parts, m, conclusao, exemplo):
               f"SUS médio {br(m['sus_medio'])}")
     sub = [
         (r"^\*\*(O que ainda depende da equipe|Testes com usuários)\.\*\*.*$",
-         f"**Testes com usuários.** {plural(m['n'], 'sessão real', 'sessões reais')} com o público-alvo ({datas(parts)}): {resumo}; {m['veredito']}. "
+         f"**Testes com usuários.** {plural(m['n'], 'sessão real', 'sessões reais')} ({datas(parts)}): {resumo}; {m['veredito']}. "
          + ("Abaixo das 3 sessões pedidas: limitação declarada na seção 2.3. " if m["n"] < 3 else "")
          + "Detalhes, dificuldades e ajustes na seção 2.3." + (" [EXEMPLO]" if exemplo else "")),
         (r"^\| Usuários — teste do MVP final \|.*$",
          f"| Usuários — teste do MVP final | {plural(m['n'], 'sessão moderada', 'sessões moderadas')}: 6 tarefas, SUS e perguntas de valor | "
          + ("**EXEMPLO (fictício)**" if exemplo else "**Real**")
-         + (f" ({m['n']} de 3)" if m["n"] < 3 else "") + f" | {resumo} (seção 2.3) |"),
+         + (f" ({m['n']} de 3)" if m["n"] < 3 else "")
+         + (f" ({m['nucleo_n']} de {m['n']} no núcleo do público-alvo)" if m.get("nucleo_n") is not None else "") + f" | {resumo} (seção 2.3) |"),
         (r"^\| `11_Entrega_Final/02_Testes_Usuarios` \|.*$",
          "| `11_Entrega_Final/02_Testes_Usuarios` | Protocolo, ficha, planilha preenchida, fichas anonimizadas (`P*_ficha.md`) e resultados consolidados (`resultados_testes.md`) |"),
     ]
@@ -590,6 +603,8 @@ def main():
     a = ap.parse_args()
     pasta, doc = Path(a.pasta).resolve(), Path(a.doc).resolve()
     exemplo = (pasta / MARCA_EXEMPLO).exists()
+    global PERFIL_AMOSTRA
+    PERFIL_AMOSTRA = pasta / "perfil_amostra.md"
     if exemplo and doc == DOC_PADRAO.resolve() and a.aplicar:
         sys.exit("pasta de EXEMPLO não pode atualizar o documento da entrega; use --doc com uma cópia")
     if not exemplo and pasta == AQUI and doc != DOC_PADRAO.resolve():
@@ -602,6 +617,12 @@ def main():
     plan = ler_planilha(pasta / "consolidacao_testes.xlsx")
     parts = juntar(fichas, plan)
     m = metricas(parts, plan)
+    m["nucleo_n"] = None
+    if PERFIL_AMOSTRA.exists() and not exemplo:
+        mm = re.search(r"<!--\s*nucleo:\s*(\d+)", PERFIL_AMOSTRA.read_text(encoding="utf-8-sig"))
+        if mm and int(mm.group(1)) < m["n"]:
+            m["nucleo_n"] = int(mm.group(1))
+            m["veredito"] += f" nos números, mas só {m['nucleo_n']} de {m['n']} participantes {'está' if m['nucleo_n'] == 1 else 'estão'} no núcleo do público-alvo (ver perfil da amostra)"
     conc_arq = pasta / "conclusao_equipe.md"
     conclusao = conc_arq.read_text(encoding="utf-8").strip() if conc_arq.exists() else plan["conclusao"]
     conclusao = re.sub(r"^#.*\n+", "", conclusao).strip() if conclusao else ""
@@ -626,7 +647,7 @@ def main():
                   "sus_medio": m["sus_medio"], "sus_n": m["sus_n"], "v1": m["v1"], "v2": m["v2"], "nps_valores": m["nps_valores"],
                   "problemas": len(m["problemas"]), "sev": m["sev"], "ajustes_feitos": m["ajustes_feitos"],
                   "ajustes": [b["ajuste"] for b in m["problemas"] if b["ajuste"]][:5],
-                  "criterios": m["criterios"], "veredito": m["veredito"], "tem_conclusao": bool(conclusao)}
+                  "criterios": m["criterios"], "veredito": m["veredito"], "tem_conclusao": bool(conclusao), "nucleo_n": m["nucleo_n"]}
         (pasta / "resultados_testes.json").write_text(json.dumps(resumo, ensure_ascii=False, indent=1), encoding="utf-8")
         aplicar_no_documento(doc, parts, m, conclusao, exemplo)
         print("Gravado:", pasta / "resultados_testes.md", "|", pasta / "resultados_testes.json", "| documento:", doc)

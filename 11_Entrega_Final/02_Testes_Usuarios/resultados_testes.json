@@ -1,0 +1,155 @@
+{
+ "gerado_em": "2026-11-26T13:59:03",
+ "exemplo": false,
+ "n": 3,
+ "datas": "24/11 a 25/11",
+ "participantes": [
+  {
+   "codigo": "P1",
+   "papel": "coordenação de permanência",
+   "sus": 80.0
+  },
+  {
+   "codigo": "P2",
+   "papel": "tutoria",
+   "sus": 90.0
+  },
+  {
+   "codigo": "P3",
+   "papel": "outro: Acadêmica de Psicologia",
+   "sus": 90.0
+  }
+ ],
+ "tarefas": {
+  "T1": {
+   "nome": "Quem chamar primeiro",
+   "n": 3,
+   "sucesso": 3,
+   "sozinho": 2,
+   "taxa": 1.0,
+   "tempo": 30.0,
+   "atingiu": true
+  },
+  "T2": {
+   "nome": "Entender o risco / \"e se\"",
+   "n": 3,
+   "sucesso": 3,
+   "sozinho": 3,
+   "taxa": 1.0,
+   "tempo": 40.0,
+   "atingiu": true
+  },
+  "T3": {
+   "nome": "Registrar resultado no Oracle",
+   "n": 3,
+   "sucesso": 3,
+   "sozinho": 3,
+   "taxa": 1.0,
+   "tempo": 60.0,
+   "atingiu": true
+  },
+  "T4": {
+   "nome": "Filtros e grupos",
+   "n": 3,
+   "sucesso": 3,
+   "sozinho": 2,
+   "taxa": 1.0,
+   "tempo": 220.0,
+   "atingiu": true
+  },
+  "T5": {
+   "nome": "Receita, ticket e meta",
+   "n": 3,
+   "sucesso": 3,
+   "sozinho": 3,
+   "taxa": 1.0,
+   "tempo": 100.0,
+   "atingiu": true
+  },
+  "T6": {
+   "nome": "Risco por fase",
+   "n": 3,
+   "sucesso": 3,
+   "sozinho": 2,
+   "taxa": 1.0,
+   "tempo": 110.0,
+   "atingiu": true
+  },
+  "TX": {
+   "nome": "(Opcional, TI) AUC, scoring e SQL",
+   "n": 0,
+   "sucesso": 0,
+   "sozinho": 0,
+   "taxa": null,
+   "tempo": null,
+   "atingiu": null
+  }
+ },
+ "sus_medio": 86.66666666666667,
+ "sus_n": 3,
+ "v1": {
+  "Sim": 3,
+  "Em parte": 0,
+  "Não": 0
+ },
+ "v2": {
+  "Sim": 2,
+  "Talvez": 1,
+  "Não": 0
+ },
+ "nps_valores": [
+  10.0,
+  9.0,
+  9.0
+ ],
+ "problemas": 6,
+ "sev": {
+  "1": 2,
+  "2": 1,
+  "3": 0,
+  "4": 2
+ },
+ "ajustes_feitos": 6,
+ "ajustes": [
+  "Guia \"Como usar esta tela\" por aba: abre na 1ª visita e pelo botão no topo",
+  "Guia da Coordenação abre ao entrar: \"comece pelo nº 1, grupo Agir agora\"",
+  "Legenda fixa dos 4 grupos acima da fila (Resgate = risco alto e mais de 30 dias sem acessar)",
+  "Uma rolagem só (cabeçalho da tabela fixo); risco por fase logo abaixo dos indicadores da Diretoria; filtro \"Fase do curso\" na fila",
+  "Título em linguagem simples (\"Quais sinais mais pesam no modelo\") e explicação da técnica no subtítulo"
+ ],
+ "criterios": [
+  {
+   "criterio": "Sucesso em T1 e T3 (fluxo crítico)",
+   "meta": "≥ 80%",
+   "resultado": "T1 100% · T3 100%",
+   "atendido": true
+  },
+  {
+   "criterio": "Nenhuma tarefa (T1–T6) abaixo de",
+   "meta": "60%",
+   "resultado": "menor taxa 100%",
+   "atendido": true
+  },
+  {
+   "criterio": "SUS médio",
+   "meta": "≥ 68",
+   "resultado": "86,7 (3 respostas)",
+   "atendido": true
+  },
+  {
+   "criterio": "Problemas severidade 4 sem ajuste",
+   "meta": "0",
+   "resultado": "0",
+   "atendido": true
+  },
+  {
+   "criterio": "V1 \"sim\" ou \"em parte\"",
+   "meta": "maioria",
+   "resultado": "3 de 3",
+   "atendido": true
+  }
+ ],
+ "veredito": "critérios atendidos nos números, mas só 1 de 3 participantes está no núcleo do público-alvo (ver perfil da amostra)",
+ "tem_conclusao": true,
+ "nucleo_n": 1
+}

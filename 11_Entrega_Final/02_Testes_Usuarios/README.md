@@ -16,7 +16,7 @@ O enunciado exige teste do MVP com **pelo menos 3 usuários do público-alvo**, 
 ## Passo a passo da equipe
 
 1. **Recrutar** (protocolo §2): ≥ 2 coordenação/tutoria + ≥ 1 diretoria/gestão de IES com EAD; ideal 5 convites para garantir 3 sessões. Agendar 40 min. Nome e contato ficam só na agenda da equipe, nunca nos arquivos de resultado.
-2. **Preparar** cada sessão (protocolo §4): `INICIAR_MVP.cmd`, `python verificar_mvp.py`, `python resetar_demo.py --sim` (apaga contatos e volta o ticket a R$ 350; equivale ao SQL de reset do protocolo), conferir fila com 74 alunos e ticket padrão.
+2. **Preparar** cada sessão (protocolo §4): `INICIAR_MVP.cmd`, `python verificar_mvp.py`, `python resetar_demo.py --sim` (apaga contatos e volta o ticket a R$ 350; equivale ao SQL de reset do protocolo), conferir fila com 74 alunos e ticket padrão. Desde 25/11 o MVP tem os ajustes pedidos no teste P1 (guia "Como usar", legenda dos grupos, risco por fase no topo da Diretoria, rolagem única). O guia abre sozinho só na 1ª visita de cada aba no navegador: **abra o MVP numa janela InPrivate/anônima para cada participante**, para que todos vejam a mesma versão.
 3. **Rodar** a sessão (protocolo §5–7): termo de consentimento, contexto, T1–T6 cronometradas sem ajudar, perguntas, SUS e valor. Moderador conduz; observador preenche a ficha. Responsável no registro: `TESTE-Pn`.
 4. **Preencher** no mesmo dia: completar a ficha, salvar como `Pn_ficha.md` nesta pasta, lançar os números em `consolidacao_testes.xlsx` (abas Participantes, Tarefas, SUS, Problemas). A aba Resumo calcula tudo.
 5. **Ajustar**: problemas de severidade 3–4 viram ajuste no MVP (registrar status e evidência — commit, print ou nota — na aba Problemas). Se der tempo, validar o ajuste com P4/P5.

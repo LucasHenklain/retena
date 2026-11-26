@@ -263,12 +263,13 @@ else:
              f"{v1} de {sum(TESTES['v1'].values())} disseram que resolveria o problema (sim ou em parte)",
              f"{TESTES['problemas']} dificuldade(s) registrada(s); {TESTES['ajustes_feitos']} já ajustada(s) no MVP",
              "Entrevistas da Fase 6 seguem rotuladas como simuladas",
-             "Próximo: piloto de 90 dias com a IES parceira"]
+             (f"Só {TESTES['nucleo_n']} de {n} no público-alvo central: repetir com coordenações de EAD no piloto"
+              if TESTES.get("nucleo_n") is not None else "Próximo: piloto de 90 dias com a IES parceira")]
     bullets(s, 7.1, 2.65, 5.4, itens, size=12, dot=VERDE if ok else AMBAR, gap=0.06)
     if TESTES.get("exemplo"):
         pill(s, 7.1, 6.15, 3.6, "EXEMPLO — dados fictícios, não entregar", bg=AMBAR, fg=AZUL, size=10, h=0.34)
     rodape(s, False, ns["N"])
-    notes(s, ns["N"], "Validação", f"Testes reais com {n} pessoa(s) do público-alvo; leitura dos critérios: {TESTES['veredito']}. "
+    notes(s, ns["N"], "Validação", f"Testes reais com {n} pessoa(s); leitura dos critérios: {TESTES['veredito']}. "
                                    "Detalhes e falas na seção 2.3 do documento e em 02_Testes_Usuarios/resultados_testes.md.")
 
 # ================================================================= 14 TIME + FECHAMENTO

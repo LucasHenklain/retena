@@ -1000,8 +1000,8 @@ def montar_html(k: dict, met: dict, risco: pd.DataFrame, at: pd.DataFrame, rec: 
           {tabela_faixas(mp)}
         </div>
         <div class="cartao">
-          <h3>Importância por permutação — top 12</h3>
-          <div class="sub">Queda média de AUC-ROC ao embaralhar cada feature no teste (15 repetições; traço = desvio-padrão).</div>
+          <h3>Quais sinais mais pesam no modelo — top 12</h3>
+          <div class="sub">Quanto maior a barra, mais o modelo depende daquele sinal. Técnica: importância por permutação, ou seja, a queda média de AUC-ROC quando os valores do sinal são embaralhados no teste (15 repetições; traço = desvio-padrão).</div>
           {svg_imp}
         </div>
       </div>
